@@ -1,0 +1,30 @@
+/* Using this dataset, show the SQL query to find the rolling 3 day average transaction amount for each day in January 2021. */
+
+WITH jan31_rolling3day AS (
+
+WITH aggregate_table AS (
+  SELECT 
+  transaction_time::date AS DATE_ONLY,
+  SUM(TRANSACTION_AMOUNT) AS SUM_TRANSACTION_BY_DAY
+  
+  FROM transactions
+  
+  GROUP BY DATE_ONLY
+  ORDER BY DATE_ONLY
+) 
+  
+  SELECT
+  DATE_ONLY,
+  AVG(SUM_TRANSACTION_BY_DAY) OVER (
+    ORDER BY DATE_ONLY
+    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) as ROLLING_3DAY_AVG
+  FROM aggregate_table
+
+  ORDER BY DATE_ONLY
+  )
+  
+  SELECT
+  *
+  FROM jan31_rolling3day
+  WHERE DATE_ONLY = '2021-01-31'
